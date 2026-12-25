@@ -1,0 +1,26 @@
+name: on_device_actions
+description: Runs a small app-actions model on the phone with flutter_edge_ai.
+publish_to: none
+version: 1.0.0
+
+environment:
+  sdk: '>=3.13.0 <4.0.0'
+  flutter: '>=3.47.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_edge_ai: ^2.9.5
+  flutter_edge_ai_litertlm: ^1.25.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/model.litertlm
