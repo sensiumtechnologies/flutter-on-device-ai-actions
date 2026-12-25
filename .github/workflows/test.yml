@@ -1,0 +1,57 @@
+name: test
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  python:
+    name: Train, convert and run (tiny model)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: python/requirements.txt
+      - run: pip install -r python/requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+      - run: bash python/smoke_test.sh "$RUNNER_TEMP/smoke"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tiny-model
+          path: ${{ runner.temp }}/smoke/out/model.litertlm
+          if-no-files-found: error
+  flutter:
+    name: Flutter app
+    needs: python
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: tiny-model
+          path: app/assets
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev xvfb
+      - working-directory: app
+        run: |
+          flutter create --platforms=android,linux --project-name on_device_actions .
+          rm -rf test
+          flutter pub get
+          flutter analyze
+      - name: Run the model inside Flutter
+        working-directory: app
+        run: xvfb-run -a flutter test integration_test -d linux
+      - name: Build the Android app
+        working-directory: app
+        run: |
+          sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 30/' android/app/build.gradle.kts
+          grep -q 'minSdk = 30' android/app/build.gradle.kts
+          flutter build apk --debug --target-platform android-arm64
