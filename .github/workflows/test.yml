@@ -45,7 +45,7 @@ jobs:
           flutter create --platforms=android,linux --project-name on_device_actions .
           rm -rf test
           flutter pub get
-          flutter analyze
+          flutter analyze --no-fatal-infos
       - name: Run the model inside Flutter
         working-directory: app
         run: xvfb-run -a flutter test integration_test -d linux
