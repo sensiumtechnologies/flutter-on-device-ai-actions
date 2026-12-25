@@ -70,9 +70,10 @@ Results on 47 held-out samples, small test model:
 | Setup | Correct |
 | --- | --- |
 | Before the fixes, after conversion | 22 / 47 |
-| After the fixes, after conversion | 42 / 47 |
+| After the fixes, after conversion | 43 / 47 |
 
-These numbers come from the small test model. A real 270M model may be less sensitive.
+The small model starts from random weights, so its score depends on the start: our runs with the fixes gave 35 to 45 out of 47. The test now uses a fixed start.
+A real 270M model may be less sensitive to these problems.
 In our test, 8-bit and full-precision files gave the same score.
 
 ## What is tested
