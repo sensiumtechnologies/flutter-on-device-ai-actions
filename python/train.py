@@ -57,13 +57,15 @@ def main():
             gradient_accumulation_steps=a.grad_accum,
             learning_rate=a.lr,
             lr_scheduler_type="cosine",
+            warmup_steps=0.1,  # below 1 means a share of all steps
             max_length=longest + 100,
             completion_only_loss=True,  # learn the reply, not the prompt
             gradient_checkpointing=gpu,
             bf16=bf16,
             use_cpu=not gpu,
             logging_steps=50,
-            eval_strategy="epoch",
+            eval_strategy="steps",
+            eval_steps=0.25,
             save_strategy="no",
             report_to="none",
         ),

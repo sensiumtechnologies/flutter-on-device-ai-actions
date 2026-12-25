@@ -12,7 +12,8 @@ import urllib.request
 from pathlib import Path
 
 from tokenizers import Tokenizer, decoders, models, normalizers, trainers
-from transformers import Gemma3ForCausalLM, Gemma3TextConfig, PreTrainedTokenizerFast
+from transformers import (
+    Gemma3ForCausalLM, Gemma3TextConfig, PreTrainedTokenizerFast, set_seed)
 
 TEMPLATE_URL = (
     "https://raw.githubusercontent.com/google-ai-edge/LiteRT-LM/d3bcc69cbb3f/"
@@ -78,8 +79,10 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--model-dir", default="tiny-base")
     p.add_argument("--data", default="tiny-data.jsonl")
+    p.add_argument("--seed", type=int, default=0)
     a = p.parse_args()
 
+    set_seed(a.seed)  # same start every time, so the test is repeatable
     data = samples()
     Path(a.data).write_text("".join(json.dumps(s) + "\n" for s in data), encoding="utf-8")
     template = urllib.request.urlopen(TEMPLATE_URL, timeout=30).read().decode()
